@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Create account</title>
+	<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<div class="card">
+		<div class="header-logo">
+			<div class="logo-badge">AS</div>
+		</div>
+		<h2>Create account</h2>
+		<p class="hint">Choose a username and a secure password (min 6 characters).</p>
+		<p class="hint">Note: after creating your account you will need to sign in to verify it.</p>
+		<form action="/signup" method="post">
+			<label>Username
+				<input type="text" name="username" required />
+			</label>
+			<label>Password
+				<input type="password" name="password" required minlength="6" />
+			</label>
+			<label>Confirm password
+				<input type="password" name="password2" required minlength="6" />
+			</label>
+			<button type="submit">Create account</button>
+		</form>
+		<p id="signupError" class="hint" style="color:#c33;display:none"></p>
+		<p class="hint">Already have an account? <a class="small-link" href="/Login.html">Sign in</a></p>
+	</div>
+
+	<!-- added: basic client-side validation and redirect to homepage with username -->
+	<script>
+		(function(){
+			const form = document.querySelector('form');
+			const err = document.getElementById('signupError');
+			if(!form) return;
+			form.addEventListener('submit', function(e){
+				e.preventDefault();
+				err.style.display='none';
+				const u = (this.username && this.username.value || '').trim();
+				const p = (this.password && this.password.value || '');
+				const p2 = (this.password2 && this.password2.value || '');
+				if(!u){
+					err.textContent = 'Please enter a username.';
+					err.style.display='block';
+					return;
+				}
+				if(p.length < 6){
+					err.textContent = 'Password must be at least 6 characters.';
+					err.style.display='block';
+					return;
+				}
+				if(p !== p2){
+					err.textContent = 'Passwords do not match.';
+					err.style.display='block';
+					return;
+				}
+				// In a real app you'd POST to the server; for the static/demo flow redirect to the game page
+				location.href = 'home.html?user=' + encodeURIComponent(u);
+			});
+		})();
+	</script>
+</body>
+</html>

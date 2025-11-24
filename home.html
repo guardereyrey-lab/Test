@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Study Quest — Mini Quiz</title>
+	<link rel="stylesheet" href="style.css" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+</head>
+<body>
+	<div class="card" id="app">
+		<div class="header-logo"><div class="logo-badge">AS</div></div>
+		<h2 id="greet">Welcome!</h2>
+		<p class="hint">A quick study mini-game to test your knowledge and earn a score — have fun!</p>
+
+		<div class="dashboard" id="game">
+			<div class="scorebar">
+				<div class="score">Score: <span id="score">0</span> | High: <span id="high">0</span></div>
+				<div class="progress" title="progress"><i id="prog"></i></div>
+			</div>
+
+			<div class="question" id="qbox">Loading question...</div>
+			<div class="choices" id="choices"></div>
+
+			<!-- answer box shows the selected answer text -->
+			<div class="answer-box" id="answerBox">
+				<span class="label">Your answer</span>
+				<div id="answerText">—</div>
+			</div>
+
+			<div class="controls">
+				<button class="button" id="nextBtn" style="display:none">Next</button>
+				<a class="small-link" href="/logout">Sign out</a>
+			</div>
+
+			<div class="tip" id="tip"></div>
+			<div class="final" id="final" style="display:none"></div>
+		</div>
+	</div>
+
+	<script>
+		// greet user from ?user= param
+		function qs(name){ const p=new URLSearchParams(location.search); return p.get(name)||''; }
+		const user = decodeURIComponent(qs('user') || '');
+		const currentUser = user || 'guest';
+		if(user) document.getElementById('greet').textContent = 'Welcome, ' + user + ' 👋';
+		else document.getElementById('greet').textContent = 'Welcome to Study Quest 👋';
+
+		const questions = [
+			{q:"What is 5 × 6?", choices:["11","30","56","20"], a:1, tip:"Multiply numbers. 5 groups of 6."},
+			{q:"Which planet is known as the Red Planet?", choices:["Earth","Mars","Jupiter","Venus"], a:1, tip:"Look for the rust-red color."},
+			{q:"What is the capital of France?", choices:["Berlin","Rome","Madrid","Paris"], a:3, tip:"Famous for the Eiffel Tower."},
+			{q:"Which is a prime number?", choices:["12","15","17","21"], a:2, tip:"Prime numbers are only divisible by 1 and themselves."},
+			{q:"H2O is the chemical formula for?", choices:["Hydrogen","Salt","Water","Oxygen"], a:2, tip:"Two hydrogens and one oxygen."}
+		];
+
+		let idx=0, score=0, answered=false;
+		const qbox=document.getElementById('qbox'), choicesEl=document.getElementById('choices'),
+		      scoreEl=document.getElementById('score'), progEl=document.getElementById('prog'),
+		      tipEl=document.getElementById('tip'), nextBtn=document.getElementById('nextBtn'),
+		      finalEl=document.getElementById('final'),
+		      answerBox=document.getElementById('answerBox'), answerText=document.getElementById('answerText'),
+		      highEl=document.getElementById('high');
+
+		// load high score for this user
+		const highKey = 'studyquest_high_' + currentUser;
+		let highScore = parseInt(localStorage.getItem(highKey) || '0', 10);
+		highEl.textContent = highScore;
+
+		function render(){
+			if(idx>=questions.length){
+				showFinal();
+				return;
+			}
+			const item = questions[idx];
+			qbox.textContent = (idx+1)+'. '+item.q;
+			choicesEl.innerHTML = '';
+			item.choices.forEach((c,i)=>{
+				const btn = document.createElement('button');
+				btn.className='choice-btn';
+				btn.textContent = c;
+				btn.onclick = ()=> choose(i, btn);
+				choicesEl.appendChild(btn);
+			});
+			// reset answer display
+			answerText.textContent = '—';
+			answerBox.classList.remove('correct','wrong');
+			updateProgress();
+			tipEl.textContent = '';
+			nextBtn.style.display='none';
+			answered=false;
+		}
+
+		function choose(i, btn){
+			if(answered) return;
+			answered=true;
+			const item=questions[idx];
+			const buttons = document.querySelectorAll('.choice-btn');
+			buttons.forEach(b=>b.disabled=true);
+			// show chosen text in the answer box
+			answerText.textContent = item.choices[i];
+			if(i===item.a){
+				btn.classList.add('correct');
+				answerBox.classList.add('correct');
+				score+=10;
+				tipEl.textContent = 'Nice! '+item.tip;
+			}
+			else {
+				btn.classList.add('wrong');
+				buttons[item.a].classList.add('correct');
+				answerBox.classList.add('wrong');
+				tipEl.textContent = 'Not quite. Tip: '+item.tip;
+			}
+			scoreEl.textContent = score;
+
+			// update high score immediately if surpassed
+			if(score > highScore){
+				highScore = score;
+				highEl.textContent = highScore;
+				localStorage.setItem(highKey, String(highScore));
+			}
+
+			nextBtn.style.display='inline-block';
+		}
+
+		function updateProgress(){
+			const pct = Math.round((idx/questions.length)*100);
+			progEl.style.width = pct + '%';
+		}
+
+		nextBtn.addEventListener('click', ()=>{
+			idx++;
+			render();
+		});
+
+		function showFinal(){
+			document.getElementById('game').style.display='none';
+			finalEl.style.display='block';
+
+			const redirectName = (function(){
+				const h = document.querySelector('h2');
+				if(!h) return '';
+				return h.textContent.replace('Welcome, ','').replace(' 👋','').trim();
+			})();
+
+			finalEl.innerHTML = '<h3>Well done!</h3>'
+				+ '<p class="small-note">Final score: <strong>' + score + '</strong></p>'
+				+ '<p class="small-note">' + feedback(score) + '</p>'
+				+ '<p class="small-note">Your high score: <strong>' + highScore + '</strong></p>'
+				+ '<div style="margin-top:12px">'
+				+ '<button class="button" id="retry">Play again</button> '
+				+ '<button class="button" id="toHome">Go to homepage</button>'
+				+ '</div>';
+
+			document.getElementById('retry').onclick = ()=> location.reload();
+			document.getElementById('toHome').onclick = ()=> {
+				const q = redirectName ? '?user=' + encodeURIComponent(redirectName) : '';
+				location.href = '/Homepage.html' + q;
+			};
+
+			// auto-redirect to homepage after 3 seconds (user can click earlier)
+			setTimeout(()=> {
+				const q = redirectName ? '?user=' + encodeURIComponent(redirectName) : '';
+				location.href = '/Homepage.html' + q;
+			}, 3000);
+		}
+		function feedback(s){
+			if(s>=40) return "Excellent — great knowledge! Try harder questions next time.";
+			if(s>=20) return "Good job — a bit more practice and you'll ace it.";
+			return "Keep practising — focus on the tips shown after each question.";
+		}
+
+		// initial render
+		render();
+	</script>
+</body>
+</html>

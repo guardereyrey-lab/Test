@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Study Hub — Activities</title>
+	<link rel="stylesheet" href="style.css" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<style>
+		/* small local tweaks */
+		.activity { text-align:left; margin-top:12px; padding:10px; border-radius:8px; background:linear-gradient(180deg,#fff,#fbfbff); border:1px solid #eef3fb; }
+		.activity h3 { margin:0 0 6px; }
+		.row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+	</style>
+</head>
+<body>
+	<div class="card" id="main">
+		<div class="header-logo"><div class="logo-badge">AS</div></div>
+		<h2 id="greet">Hello!</h2>
+		<p class="hint">This is your Study Hub — a playful space to practice, test, and track your progress. Pick an activity and have fun while you learn.</p>
+
+		<div class="activity">
+			<h3>Play the Mini-Quiz</h3>
+			<p class="small-note">Fast, fun questions to test core knowledge. Earn points and get instant tips.</p>
+			<div class="row">
+				<a class="button" href="/home">Play Quiz</a>
+				<a class="small-link" href="/home?mode=practice">Practice Mode</a>
+			</div>
+		</div>
+
+		<div class="activity">
+			<h3>Practice Exercises</h3>
+			<p class="small-note">Short exercises and examples you can try again and again. (Opens the quiz in practice mode.)</p>
+			<div class="row">
+				<a class="button" href="/home?mode=practice">Start Practice</a>
+			</div>
+		</div>
+
+		<div class="activity">
+			<h3>Study Tips & Resources</h3>
+			<p class="small-note">Quick tips shown after each answer and links to short explanations.</p>
+			<div class="row">
+				<button class="button" id="showTips">Show Tips</button>
+				<button class="button" id="showPurpose">Why this exists</button>
+			</div>
+			<div id="tipsBox" style="display:none; margin-top:10px;">
+				<ul class="small-note">
+					<li>Short repeatable quizzes help memory retention.</li>
+					<li>Review tips after each question to learn quickly.</li>
+					<li>Play often — small sessions beat rare long ones.</li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="activity">
+			<h3>Your Progress</h3>
+			<p class="small-note">A snapshot of recent scores and streaks.</p>
+			<div id="progressSummary" class="small-note">
+				<p>Best score: <strong id="best">0</strong></p>
+				<p>Recent score: <strong id="recent">0</strong></p>
+			</div>
+		</div>
+
+		<div class="activity">
+			<h3>Leaderboard (friendly)</h3>
+			<p class="small-note">See how classmates are doing — friendly competition!</p>
+			<ul id="leaderboard" class="small-note">
+				<li>Alice — 80</li>
+				<li>Bob — 60</li>
+				<li>You — <span id="youScore">0</span></li>
+			</ul>
+		</div>
+
+		<div style="margin-top:14px; display:flex; gap:8px; justify-content:space-between; align-items:center;">
+			<div>
+				<a class="small-link" href="/SignIn.html">Create account</a> · <a class="small-link" href="/Login.html">Sign in</a>
+			</div>
+			<div>
+				<a class="small-link" href="/logout">Sign out</a>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		// greet user from ?user= param
+		const params = new URLSearchParams(location.search);
+		const user = params.get('user') || '';
+		if(user) document.getElementById('greet').textContent = 'Welcome to Study Hub, ' + decodeURIComponent(user) + ' 👋';
+
+		// small demo progress storage in localStorage
+		const storageKey = 'studyhub_progress';
+		const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+		const recent = data.recent || 0;
+		const best = data.best || 0;
+		document.getElementById('recent').textContent = recent;
+		document.getElementById('best').textContent = best;
+		document.getElementById('youScore').textContent = recent;
+
+		document.getElementById('showTips').onclick = ()=>{
+			const box = document.getElementById('tipsBox');
+			box.style.display = box.style.display === 'none' ? 'block' : 'none';
+		};
+		document.getElementById('showPurpose').onclick = ()=>{
+			alert('Purpose: make short, fun study sessions to build confidence and recall. Play quizzes, review tips, and track progress.');
+		};
+
+		// optional: update progress when redirected back from quiz (if the quiz saved a score in localStorage)
+		// The quiz currently does not write to localStorage; you can extend it later to persist score here.
+	</script>
+</body>
+</html>

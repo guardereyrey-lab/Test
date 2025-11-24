@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Login</title>
+	<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<div class="card">
+		<div class="header-logo">
+			<div class="logo-badge">AS</div>
+		</div>
+		<h2>Welcome back</h2>
+		<p class="hint">Sign in to access the Application Scanner</p>
+		<form action="/login" method="post">
+			<label>Username
+				<input type="text" name="username" required />
+			</label>
+			<label>Password
+				<input type="password" name="password" required />
+			</label>
+			<button type="submit">Login</button>
+		</form>
+		<p class="hint">Default demo account: <strong>admin</strong> / <strong>admin123</strong></p>
+		<a class="small-link" href="/SignIn.html">Don't have an account? Create one</a>
+	</div>
+
+	<!-- added: intercept form submit and redirect to the miniature game homepage with username -->
+	<script>
+		(function(){
+			const form = document.querySelector('form');
+			if(!form) return;
+			form.addEventListener('submit', function(e){
+				e.preventDefault(); // don't post to server in static/demo flow
+				const username = (this.username && this.username.value || '').trim();
+				if(!username){
+					alert('Please enter a username to continue.');
+					return;
+				}
+				// redirect to local homepage with username
+				location.href = 'home.html?user=' + encodeURIComponent(username);
+			});
+		})();
+	</script>
+</body>
+</html>
